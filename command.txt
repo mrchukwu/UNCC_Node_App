@@ -1,1 +1,1 @@
-Hello friend
+create a file text.txt
