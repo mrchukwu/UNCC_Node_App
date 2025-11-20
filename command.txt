@@ -1,1 +1,1 @@
-create a file text.txt
+delete the file main.js

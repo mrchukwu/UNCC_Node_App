@@ -1,28 +1,57 @@
+
 const fs = require("fs/promises");
 
 (async () => {
+  // comands
+  const CREATE_FILE = "create a file";
+  const DELETE_FILE = "delete the file";
+  const RENAME_FILE = "rename the file";
+  const ADD_TO_FILE = "add to the file";
+
+  //createFile function
   const createFile = async (path) => {
-
-    try{
+    try {
       //we want to check wether or not we aleady have the file
-        const existingFileHandle = await fs.open(path, "r");
-        existingFileHandle.close();
+      const existingFileHandle = await fs.open(path, "r");
+      existingFileHandle.close();
 
-        //we already have that file...
+      //we already have that file...
       return console.log(`The file ${path} already exists}`);
-    
     } catch (e) {
       //create the file
       const newFileHandle = await fs.open(path, "w");
       console.log(`A new file ${path} was created  sucessfully!`);
       newFileHandle.close();
     }
+  };
 
-  }
+  //deleteFile function
+  const deleteFile = async (path) => {
+    try{
 
+      console.log(`Deleting ${path}`);
+    }catch(e){
+      
+    }
+  };
 
-  // comands
-  const CREATE_FILE = "create a file";
+  //renameFile function
+  const renameFile = async (oldPath, newPath) => {
+    try{
+      const renamedFile = await fs.rename(oldPath, newPath);
+      console.log(`Renaming ${oldPath} to ${newPath}`);
+      renamedFile.close();
+      return console.log(`The file ${oldPath} was renamed to ${newPath} successfully!`)
+
+    }catch(e){
+      console.log(`The file ${oldPath} does not exist.`)
+    }
+  };
+
+  //addToFile function
+  const addToFile = async (path, content) => {
+    console.log(`Adding ${content} to ${path}`);
+  };
 
   const commandFileHandler = await fs.open("./command.txt", "r");
 
@@ -47,13 +76,42 @@ const fs = require("fs/promises");
 
     const command = buff.toString("utf-8");
 
-    if(command.includes(CREATE_FILE)){
+    //create a file
+    //create a file <path>
+    if (command.includes(CREATE_FILE)) {
       const filePath = command.substring(CREATE_FILE.length + 1);
       createFile(filePath);
     }
+
+    //delete a file
+    // delete the file <path>
+    if (command.includes(DELETE_FILE)) {
+      const filePath = command.substring(DELETE_FILE.length + 1);
+      deleteFile(filePath);
+    }
+
+    //rename file:
+    //rename the file <path> to <new-path>
+    if (command.includes(RENAME_FILE)) {
+      const _idx = command.indexOf(" to ");
+      const oldPath = command.substring(RENAME_FILE.length + 1, _idx);
+      const newPath = command.substring(_idx + 4);
+
+      renameFile(oldPath, newPath);
+    }
+
+    //add to file:
+    //add to thr file <path> this conent: <content>
+    if (command.includes(ADD_TO_FILE)) {
+      const _idx = command.indexOf(" this content: ");
+      const filePath = command.substring(ADD_TO_FILE.length + 1, _idx);
+      const content = command.substring(_idx + 15);
+
+      addToFile(filePath, content);
+    }
   });
 
-  //Wacher...
+  //Watcher...
   const watcher = fs.watch("./command.txt");
   for await (const event of watcher) {
     if (event.eventType === "change") {
@@ -61,5 +119,4 @@ const fs = require("fs/promises");
       commandFileHandler.emit("change");
     }
   }
-
 })();
