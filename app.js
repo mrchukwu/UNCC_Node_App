@@ -1,4 +1,3 @@
-
 const fs = require("fs/promises");
 
 (async () => {
@@ -27,24 +26,34 @@ const fs = require("fs/promises");
 
   //deleteFile function
   const deleteFile = async (path) => {
-    try{
+    try {
+      await fs.access(path);     
 
-      console.log(`Deleting ${path}`);
-    }catch(e){
-      
+      await fs.unlink(path);
+
+      console.log(`File '${path}' deleted successfully.`);
+
+    } catch (e) {
+       if (e.code === "ENOENT") {
+      console.log(`The file ${path} does not exist.`);
+    } else {
+      console.log("An unexpected error occurred:", error);
+    }
     }
   };
 
+
   //renameFile function
   const renameFile = async (oldPath, newPath) => {
-    try{
+    try {
       const renamedFile = await fs.rename(oldPath, newPath);
       console.log(`Renaming ${oldPath} to ${newPath}`);
       renamedFile.close();
-      return console.log(`The file ${oldPath} was renamed to ${newPath} successfully!`)
-
-    }catch(e){
-      console.log(`The file ${oldPath} does not exist.`)
+      return console.log(
+        `The file ${oldPath} was renamed to ${newPath} successfully!`,
+      );
+    } catch (e) {
+      console.log(`The file ${oldPath} does not exist.`);
     }
   };
 
