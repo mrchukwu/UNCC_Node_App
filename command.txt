@@ -1,1 +1,1 @@
-delete the file main.js
+add to the file text.txt this content: Hello Nodejs core code

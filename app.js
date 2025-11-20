@@ -16,7 +16,7 @@ const fs = require("fs/promises");
 
       //we already have that file...
       return console.log(`The file ${path} already exists}`);
-    } catch (e) {
+    } catch (err) {
       //create the file
       const newFileHandle = await fs.open(path, "w");
       console.log(`A new file ${path} was created  sucessfully!`);
@@ -33,11 +33,11 @@ const fs = require("fs/promises");
 
       console.log(`File '${path}' deleted successfully.`);
 
-    } catch (e) {
-       if (e.code === "ENOENT") {
+    } catch (error) {
+       if (err.code === "ENOENT") {
       console.log(`The file ${path} does not exist.`);
     } else {
-      console.log("An unexpected error occurred:", error);
+      console.log("An unexpected error occurred:", err);
     }
     }
   };
@@ -52,14 +52,21 @@ const fs = require("fs/promises");
       return console.log(
         `The file ${oldPath} was renamed to ${newPath} successfully!`,
       );
-    } catch (e) {
+    } catch (err) {
       console.log(`The file ${oldPath} does not exist.`);
     }
   };
 
   //addToFile function
   const addToFile = async (path, content) => {
-    console.log(`Adding ${content} to ${path}`);
+    try{
+      await fs.appendFile(path, content)
+      console.log(`Content successfully appended to ${path}`)
+      
+    }catch(err){
+        console.error(`Error appending to file ${path}:`, err.message);
+  }
+    
   };
 
   const commandFileHandler = await fs.open("./command.txt", "r");
@@ -110,7 +117,7 @@ const fs = require("fs/promises");
     }
 
     //add to file:
-    //add to thr file <path> this conent: <content>
+    //add to the file <path> this conent: <content>
     if (command.includes(ADD_TO_FILE)) {
       const _idx = command.indexOf(" this content: ");
       const filePath = command.substring(ADD_TO_FILE.length + 1, _idx);
